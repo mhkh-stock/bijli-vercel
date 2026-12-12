@@ -174,6 +174,29 @@ async function pgTests() {
 
 await handlerTests();
 await pgTests();
+// Auto-migrate: ensureSchema on a fresh DB creates tables + 168 districts /
+// 11 DISCOs / 5 EXAMPLE grids, is idempotent, and does not duplicate on a
+// hand-migrated DB.
+{
+  const { ensureSchema } = await import('./lib/db.mjs');
+  const { newDb } = await import('pg-mem');
+  const count = async (pool, t) => Number((await pool.query(`SELECT COUNT(*)::int AS c FROM ${t}`)).rows[0].c);
+  const db1 = newDb(); const { Pool: P1 } = db1.adapters.createPg(); const pool1 = new P1();
+  await ensureSchema((t, q) => pool1.query(t, q));
+  check('automigrate: 168 districts', await count(pool1, 'districts') === 168);
+  check('automigrate: 11 discos', await count(pool1, 'discos') === 11);
+  check('automigrate: 5 EXAMPLE grids + schedules', await count(pool1, 'grids') === 5 && await count(pool1, 'grid_schedules') === 5);
+  check('automigrate: no users seeded', await count(pool1, 'users') === 0);
+  await ensureSchema((t, q) => pool1.query(t, q));
+  check('automigrate: re-run idempotent', await count(pool1, 'districts') === 168 && await count(pool1, 'grids') === 5);
+  await pool1.end();
+  const db2 = newDb(); const { Pool: P2 } = db2.adapters.createPg(); const pool2 = new P2();
+  await pool2.query(fs.readFileSync(path.join(DIR, 'db/migrations/20261211220000_init.sql'), 'utf8'));
+  await ensureSchema((t, q) => pool2.query(t, q));
+  check('automigrate: hand-migrated DB not duplicated', await count(pool2, 'districts') === 168 && await count(pool2, 'grids') === 5 && await count(pool2, 'grid_schedules') === 5);
+  await pool2.end();
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 for (const f of failures) console.log('FAIL', f);
 process.exit(failures.length ? 1 : 0);

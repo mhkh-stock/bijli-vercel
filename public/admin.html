@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bijli Map — admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body><div class="wrap"><header><h1>Admin portal</h1><p class="sub"><a href="/">← home</a></p></header>
+<div class="card"><h3>Grid admin login</h3><div class="row">
+<div><label>Email</label><input id="gGmail"></div><div><label>Password</label><input id="gPw" type="password"></div></div>
+<button id="gLogin">Log in</button> <button id="myGrid" class="ghost">My grid</button><div id="gOut" class="note"></div><div id="gList"></div>
+<h4>Publish schedule day</h4><div class="row">
+<div><label>Weekday (0=Sun … 6=Sat)</label><input id="wDay" type="number" min="0" max="6" value="1"></div>
+<div><label>Windows e.g. 08:00-10:00,14:00-16:00</label><input id="wWin" value="08:00-10:00"></div>
+<div><label>Note</label><input id="wNote"></div></div>
+<button id="publish">Publish</button></div>
+<div class="card"><h3>Master admin</h3>
+<label>Master code (this tab's memory only)</label><input id="code" type="password">
+<button id="grids">List grids</button> <button id="users" class="ghost">List users</button>
+<div class="row"><div><label>New grid district</label><input id="nDistrict"></div>
+<div><label>New grid name</label><input id="nName"></div></div>
+<button id="newGrid">Create grid</button>
+<div class="row"><div><label>New grid-admin email</label><input id="aGmail"></div>
+<div><label>Password (8+)</label><input id="aPw" type="password"></div>
+<div><label>Grid id</label><input id="aGrid" type="number"></div></div>
+<button id="newAdmin">Create grid admin</button>
+<div id="mOut" class="note"></div><div id="mList"></div></div>
+</div><script src="/admin.js"></script></body></html>

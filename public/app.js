@@ -32,3 +32,7 @@ $('login').onclick=async()=>{const d=await post('/api/auth/login',{gmail:$('lGma
 $('logout').onclick=async()=>{await post('/api/auth/logout',{});me();};
 (async()=>{const d=await (await fetch('/api/districts')).json();districts=d.districts;
  $('district').innerHTML=districts.map(x=>`<option>${esc(x.name)}</option>`).join('');info();me();})();
+// Enter in a field acts like its button (no <form> wrapper on this page).
+[['sGmail','signup'],['sPw','signup'],['sCnic','signup'],['sPhone','signup'],
+ ['lGmail','login'],['lPw','login']].forEach(([f,b])=>{
+ $(f).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(b).click();}});});

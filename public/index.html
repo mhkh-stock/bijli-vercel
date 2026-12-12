@@ -6,17 +6,17 @@
 <body><div class="wrap"><header><h1>Bijli Map</h1>
 <p class="sub">168 district pages · signup open in <b>76</b> districts · schedules as admins publish them · complaint helpline <b>118</b></p></header>
 <div class="card"><p class="note">🔒 Schedules are shown only to logged-in people from their own district. Signup checks that the <b>first 3 digits of your CNIC</b> match your district's public code — a <b>district-code check only, not identity verification and not NADRA verification</b>. Districts whose code is not confirmed yet cannot be claimed (fail-closed).</p>
-<div class="row"><div><label>District</label><select id="district"></select></div></div>
+<div class="row"><div><label for="district">District</label><select id="district"></select></div></div>
 <div id="districtInfo" class="note"></div></div>
 <div class="card"><h3>Sign up</h3><div class="row">
-<div><label>Gmail</label><input id="sGmail" type="email"></div>
-<div><label>Password (8+)</label><input id="sPw" type="password"></div>
-<div><label>CNIC (13 digits, stored hashed only)</label><input id="sCnic" placeholder="17301-1234567-1"></div>
-<div><label>Phone (optional)</label><input id="sPhone"></div></div>
+<div><label for="sGmail">Gmail</label><input id="sGmail" type="email" autocomplete="username"></div>
+<div><label for="sPw">Password (8+)</label><input id="sPw" type="password" autocomplete="new-password"></div>
+<div><label for="sCnic">CNIC (13 digits, stored hashed only)</label><input id="sCnic" inputmode="numeric" autocomplete="off" placeholder="17301-1234567-1"></div>
+<div><label for="sPhone">Phone (optional)</label><input id="sPhone" type="tel" autocomplete="tel"></div></div>
 <button id="signup">Sign up for selected district</button><div id="sOut" class="note"></div></div>
 <div class="card"><h3>Log in</h3><div class="row">
-<div><label>Gmail</label><input id="lGmail" type="email"></div>
-<div><label>Password</label><input id="lPw" type="password"></div></div>
+<div><label for="lGmail">Gmail</label><input id="lGmail" type="email" autocomplete="username"></div>
+<div><label for="lPw">Password</label><input id="lPw" type="password" autocomplete="current-password"></div></div>
 <button id="login">Log in</button> <button id="logout" class="ghost">Log out</button><div id="me" class="note"></div></div>
 <div class="card" id="dash"><h3>My district grids</h3><div id="grids" class="note">Log in to see your district's grids with published schedules.</div>
 <div id="sched"></div></div>

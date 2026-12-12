@@ -21,3 +21,7 @@ $('newGrid').onclick=async()=>{const d=await post('/api/master/grid',{district:$
  $('mOut').textContent=d.error||('Grid #'+d.grid.id+' created');};
 $('newAdmin').onclick=async()=>{const d=await post('/api/master/admin',{gmail:$('aGmail').value,password:$('aPw').value,grid_id:Number($('aGrid').value),code:$('code').value});
  $('mOut').textContent=d.error||('Admin created for '+d.user.district);};
+// Enter in a field acts like its button (no <form> wrapper on this page).
+[['gGmail','gLogin'],['gPw','gLogin'],['wDay','publish'],['wWin','publish'],['wNote','publish'],
+ ['nDistrict','newGrid'],['nName','newGrid'],['aGmail','newAdmin'],['aPw','newAdmin'],['aGrid','newAdmin']]
+ .forEach(([f,b])=>{$(f).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(b).click();}});});

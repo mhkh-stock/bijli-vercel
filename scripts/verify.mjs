@@ -1,9 +1,8 @@
 // Build-time verification for Vercel (Bijli Map): required files,
 // Vercel config, package scripts, JS syntax, migrations, no secrets,
 // roster counts exact. Runs as `npm run build` - the Vercel build command,
-// so no build-command override is needed. Binary public assets
-// (public/bg.jpg, public/favicon.ico) are uploaded separately and are
-// intentionally NOT required here.
+// so no build-command override is needed. Public assets are text-only
+// (favicon.svg); /favicon.ico is rewritten to it in vercel.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';

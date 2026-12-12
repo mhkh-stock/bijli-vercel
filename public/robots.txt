@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
+Sitemap: https://bijli-vercel.vercel.app/sitemap.xml

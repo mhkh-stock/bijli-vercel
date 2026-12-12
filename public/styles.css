@@ -1,11 +1,73 @@
-:root{--bg:#f7f5ef;--card:#fff;--ink:#1c2a1e;--mut:#5c6b5e;--acc:#1e7a3c;--warn:#9a5b00;--line:#ddd8c8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:920px;margin:0 auto;padding:16px}header h1{margin:8px 0 2px;font-size:1.5rem}
-.sub{color:var(--mut);margin:0 0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-label{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 3px}
-select,input,button{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);width:100%}
-button{background:var(--acc);color:#fff;border:0;cursor:pointer;width:auto;padding:9px 16px;margin-top:10px}
-button.ghost{background:#e8e4d8;color:var(--ink)}table{width:100%;border-collapse:collapse;font-size:.95rem}
-td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}.badge{display:inline-block;background:#e3f2e6;color:var(--acc);border-radius:20px;padding:2px 10px;font-size:.8rem}
-.badge.warn{background:#fdf0d8;color:var(--warn)}.note{color:var(--mut);font-size:.9rem}.err{color:#b00020}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:160px}a{color:var(--acc)}
+/* Bijli Map — deep navy + amber electric theme. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0a1424; color: #eaf0f8; line-height: 1.5; }
+a { color: #ffc93c; }
+.topbar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 14px 22px; background: #07101f; border-bottom: 3px solid #ffc93c; position: sticky; top: 0; z-index: 60; }
+.logo { font-size: 20px; font-weight: 700; }
+.logo .urdu { color: #ffc93c; font-size: 17px; }
+.hero { padding: 34px 22px 26px; max-width: 1100px; margin: 0 auto; }
+.hero h1 { margin: 0 0 8px; font-size: 32px; }
+.hero p { color: #c3d0e2; max-width: 820px; }
+.warn { background: #2a1f00; border: 1px solid #ffc93c; border-radius: 8px; padding: 10px 14px; color: #ffe9a8; }
+.section { max-width: 1100px; margin: 0 auto; padding: 18px 22px; }
+.section h2 { margin: 8px 0 6px; font-size: 22px; }
+.note { color: #9fb0c8; font-size: 14px; }
+.card { background: #12233c; border: 1px solid #22385c; border-radius: 10px; padding: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #c3d0e2; }
+input, select { background: #0a1424; color: #eaf0f8; border: 1px solid #33507e; border-radius: 6px; padding: 8px 10px; font-size: 15px; min-width: 170px; }
+button { background: #ffc93c; color: #1a1200; border: 0; border-radius: 6px; padding: 12px 18px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 44px; }
+button:hover { background: #ffda6b; }
+button.secondary { background: #22385c; color: #eaf0f8; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #12233c; border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #22385c; font-size: 15px; }
+th { background: #1a2f52; color: #ffc93c; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+.badge.out { background: #e11d2e; color: #fff; }
+.badge.restored { background: #1fae6a; color: #fff; }
+.badge.none { background: #33507e; color: #dbe6f5; }
+.badge.demo { background: transparent; border: 1px solid #ffc93c; color: #ffc93c; }
+.badge.example { background: transparent; border: 1px solid #7fa3d1; color: #7fa3d1; }
+.result { margin-top: 12px; padding: 14px; background: #12233c; border: 1px solid #22385c; border-radius: 10px; font-size: 17px; }
+.result b { color: #ffc93c; }
+footer { max-width: 1100px; margin: 0 auto; padding: 20px 22px 40px; color: #9fb0c8; font-size: 14px; border-top: 1px solid #22385c; }
+@media (max-width: 640px) { .hero h1 { font-size: 26px; } input, select { min-width: 140px; } }
+
+/* v2.0 additions */
+ol { color: #c3d0e2; max-width: 820px; }
+ol li { margin: 6px 0; }
+code { background: #0a1424; border: 1px solid #33507e; border-radius: 4px; padding: 1px 6px; }
+ul { color: #c3d0e2; }
+.gridBtn { margin: 4px 6px 4px 0; }
+.gridBtn.active { background: #ffc93c; color: #1a1200; }
+.status-now { background: #12233c; border: 1px solid #ffc93c; border-radius: 8px; padding: 12px 14px; font-size: 17px; font-weight: 600; margin: 12px 0; }
+
+/* v2.1 header — sticky, combo nav: visible primary actions + kebab (⋮) overflow menu.
+   Same header markup on every page; behaviour lives in nav.js. */
+.topbar-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; position: relative; }
+.primary-actions { display: flex; gap: 10px; align-items: center; }
+.btn-primary, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 6px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn-primary { background: #ffc93c; color: #1a1200; border: 0; }
+.btn-primary:hover { background: #ffda6b; }
+.btn-ghost { background: transparent; color: #eaf0f8; border: 1px solid #33507e; }
+.btn-ghost:hover { background: #22385c; }
+.kebab { width: 44px; height: 44px; min-height: 44px; padding: 0; background: #12233c; color: #eaf0f8; border: 1px solid #33507e; border-radius: 50%; font-size: 22px; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+.kebab:hover { background: #22385c; border-color: #ffc93c; }
+.kebab:active { background: #1a2f52; }
+.kebab[aria-expanded="true"] { background: #22385c; border-color: #ffc93c; }
+.kebab:focus-visible { outline: 2px solid #ffc93c; outline-offset: 2px; }
+.overflow-menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 250px; background: #12233c; border: 1px solid #22385c; border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); padding: 8px; z-index: 70; }
+.overflow-menu[hidden] { display: none; }
+.menu-heading { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #9fb0c8; font-weight: 700; padding: 10px 12px 4px; }
+.overflow-menu a, .overflow-menu button[role="menuitem"] { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 12px; border-radius: 6px; color: #eaf0f8; text-decoration: none; font-weight: 600; font-size: 15px; width: 100%; background: none; border: 0; text-align: left; cursor: pointer; }
+.overflow-menu a:hover, .overflow-menu button[role="menuitem"]:hover { background: #22385c; }
+.overflow-menu a[aria-current="page"] { text-decoration: underline; }
+/* Portal pages (register/login): option cards stacked with a gap. */
+.stack { display: grid; gap: 12px; }
+/* Sub-pages: a visible back button at the top of the content (iOS-style back, not a menu button). */
+.back-row { max-width: 1100px; margin: 0 auto; padding: 14px 22px 0; }
+.back-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border: 1px solid #33507e; border-radius: 6px; background: #12233c; color: #eaf0f8; text-decoration: none; font-weight: 700; }
+.back-btn:hover { background: #22385c; }
+[hidden] { display: none !important; }
+@media (max-width: 640px) { .logo { font-size: 17px; } .logo .urdu { font-size: 15px; } .btn-primary, .btn-ghost { padding: 10px 12px; font-size: 14px; } }

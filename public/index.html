@@ -1,24 +1,195 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bijli Map — district load-shedding schedules</title>
-<meta name="description" content="168 district pages, signup open in 76 districts, schedules as admins publish them. CNIC district-code check only — not identity/NADRA verification. Helpline 118.">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
-<body><div class="wrap"><header><h1>Bijli Map</h1>
-<p class="sub">168 district pages · signup open in <b>76</b> districts · schedules as admins publish them · complaint helpline <b>118</b></p></header>
-<div class="card"><p class="note">🔒 Schedules are shown only to logged-in people from their own district. Signup checks that the <b>first 3 digits of your CNIC</b> match your district's public code — a <b>district-code check only, not identity verification and not NADRA verification</b>. Districts whose code is not confirmed yet cannot be claimed (fail-closed).</p>
-<div class="row"><div><label for="district">District</label><select id="district"></select></div></div>
-<div id="districtInfo" class="note"></div></div>
-<div class="card"><h3>Sign up</h3><div class="row">
-<div><label for="sGmail">Gmail</label><input id="sGmail" type="email" autocomplete="username"></div>
-<div><label for="sPw">Password (8+)</label><input id="sPw" type="password" autocomplete="new-password"></div>
-<div><label for="sCnic">CNIC (13 digits, stored hashed only)</label><input id="sCnic" inputmode="numeric" autocomplete="off" placeholder="17301-1234567-1"></div>
-<div><label for="sPhone">Phone (optional)</label><input id="sPhone" type="tel" autocomplete="tel"></div></div>
-<button id="signup">Sign up for selected district</button><div id="sOut" class="note"></div></div>
-<div class="card"><h3>Log in</h3><div class="row">
-<div><label for="lGmail">Gmail</label><input id="lGmail" type="email" autocomplete="username"></div>
-<div><label for="lPw">Password</label><input id="lPw" type="password" autocomplete="current-password"></div></div>
-<button id="login">Log in</button> <button id="logout" class="ghost">Log out</button><div id="me" class="note"></div></div>
-<div class="card" id="dash"><h3>My district grids</h3><div id="grids" class="note">Log in to see your district's grids with published schedules.</div>
-<div id="sched"></div></div>
-<p class="note">Grid admins &amp; master: <a href="/admin.html">admin portal</a>. EXAMPLE grids are samples, never official schedules.</p>
-</div><script src="/app.js"></script><script src="/update.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bijli Map — District Load-Shedding Schedules, Pakistan</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar" data-page="home">
+  <div class="logo">⚡ Bijli Map <span class="urdu">بجلی میپ</span></div>
+  <div class="topbar-actions">
+    <div class="primary-actions">
+      <a class="btn-primary" href="/register.html" data-auth="out">Register</a>
+      <a class="btn-ghost" href="/login.html" data-auth="out">Log in</a>
+      <a class="btn-primary" href="/app.html" data-auth="in" hidden>My district</a>
+      <button type="button" class="btn-ghost" data-logout data-auth="in" hidden>Log out</button>
+    </div>
+    <button class="kebab" id="menuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="overflowMenu" aria-label="Menu">⋮</button>
+    <div class="overflow-menu" id="overflowMenu" role="menu" hidden>
+      <div class="menu-group">
+        <div class="menu-heading">Browse</div>
+        <a role="menuitem" href="/districts">🗺️ All districts</a>
+        <a role="menuitem" href="/#discos">⚡ DISCO directory</a>
+        <a role="menuitem" href="/#about">ℹ️ About</a>
+      </div>
+      <div class="menu-group" data-auth="out">
+        <div class="menu-heading">Account</div>
+        <a role="menuitem" href="/register.html">✏️ Register</a>
+        <a role="menuitem" href="/login.html">🔑 Log in</a>
+      </div>
+      <div class="menu-group" data-auth="in" hidden>
+        <div class="menu-heading">Account</div>
+        <a role="menuitem" href="/app.html">🏠 My district</a>
+        <button type="button" role="menuitem" data-logout>🚪 Log out</button>
+      </div>
+      <div class="menu-group">
+        <div class="menu-heading">Admin</div>
+        <a role="menuitem" href="/admin.html">🛠️ Admin portal</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Aapke district ki load-shedding schedule</h1>
+  <p>Official load-shedding schedules for your district and grid station, published by the government admin — plus on/off messages from people in your own grid only. Every person sees <strong>only their own district</strong>.</p>
+  <p class="warn">🔒 <strong>Login required.</strong> Sign up with your Gmail and CNIC — the first 3 digits of your CNIC must match the selected district's prefix — a format/prefix check only, not identity or NADRA verification. Schedules and messages are never shown to another district. For an official complaint, call the national electricity helpline <strong>118</strong>.</p>
+  <p class="note">CNIC check, honestly: we check that the first 3 digits of your CNIC match your district's prefix. This is a format/prefix check only — it is <strong>not</strong> NADRA verification, and it cannot prove the CNIC belongs to you. A CNIC also records where it was registered, not where you live now, so a real resident can hold another district's prefix. Your full CNIC is never stored — only a one-way hash of it and its first 3 digits. We collect it only for this prefix check and one-account-per-CNIC; it is never shown to anyone. To delete your account and its data, email the master admin (address on this page).</p>
+  <div id="meBox" class="note"></div>
+</section>
+
+<section class="section" id="signup">
+  <h2>Sign up — public account</h2>
+  <div class="card"><div class="row">
+    <label>Gmail <input id="suGmail" type="email" placeholder="you@gmail.com"></label>
+    <label>Password (min 8) <input id="suPass" type="password" placeholder="at least 8 characters"></label>
+    <label>Phone (optional) <input id="suPhone" placeholder="03xx-xxxxxxx"></label>
+    <label>CNIC <input id="suCnic" placeholder="17301-1234567-1"></label>
+    <label>Province <select id="suProvince"><option value="">— select —</option></select></label>
+    <label>District <select id="suDistrict"><option value="">— select province first —</option></select></label>
+    <p class="note" id="districtNote"></p>
+    <button id="suBtn">Sign up</button>
+  </div><div id="suMsg" class="note"></div></div>
+</section>
+
+<section class="section" id="login">
+  <h2>Log in</h2>
+  <div class="card"><div class="row">
+    <label>Gmail <input id="liGmail" type="email" placeholder="you@gmail.com"></label>
+    <label>Password <input id="liPass" type="password"></label>
+    <button id="liBtn">Log in</button>
+    <button id="loBtn" class="secondary">Log out</button>
+  </div><div id="liMsg" class="note"></div></div>
+</section>
+
+<section class="section">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Sign up</strong> with Gmail, password and CNIC. The first 3 digits of your CNIC must match the picked district's prefix (format check only, not identity verification).</li>
+    <li><strong>Open your dashboard</strong> — you see only your district.</li>
+    <li><strong>Pick your grid station</strong> — a grid is shown only after the admin publishes a schedule for it.</li>
+    <li><strong>See the official schedule</strong> for your grid, and <strong>post "power on / power off"</strong> so your neighbours in the same grid know.</li>
+  </ol>
+  <p class="note">Government admins publish the schedule from the <a href="admin.html">admin portal</a>. Admin accounts are created by the master admin only — there is no self-registration for admins. An admin can publish, edit and delete the schedule for their own grid only, never another district's.</p>
+</section>
+
+<section class="section">
+  <h2>Districts</h2>
+  <p class="note">All 168 districts of Pakistan have their own page; signup is open in the 76 districts whose CNIC prefix is confirmed, and real schedules appear as each grid's admin publishes them (seeded grids are labelled EXAMPLE) — <a href="/districts">browse all districts</a>. Logged-out visitors see district names only, never schedules.</p>
+</section>
+
+<section id="discos" class="section">
+  <h2>DISCO directory — all of Pakistan</h2>
+  <p class="note">Pakistan has 10 public distribution companies plus K-Electric for Karachi. Load-shedding is decided per <strong>grid station / feeder</strong> (the line from the grid station), not per neighbourhood — two nearby streets can have different schedules. Your feeder name is on your bill.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>DISCO</th><th>Region</th><th>Helpline</th></tr></thead>
+      <tbody id="discoBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <h2>About Bijli Map — who runs it, how to reach us</h2>
+  <p>Bijli Map is run by <strong>M. Hashir</strong>. Schedules are published by the government admin for each grid station; on/off messages come from logged-in people in that grid only. This site is not a DISCO and not an official complaint channel — for an official complaint, call the national electricity helpline <strong>118</strong>.</p>
+  <p><strong>Government office / DISCO staff:</strong> to request an admin account for your grid, email <a href="mailto:mhkh3200@gmail.com">mhkh3200@gmail.com</a>. Admin accounts are created by the master admin only — never through this website's signup form. Give the Gmail + password to the government person privately.</p>
+  <p><strong>Forgot your password?</strong> There is no email reset in this version — email the address above and the master admin will reset it for you.</p>
+  <p><strong>Moved to another district?</strong> Your account is tied to the district whose CNIC prefix you signed up with. Email the address above and the master admin can move it.</p>
+</section>
+
+<footer>
+  <p><strong>About the numbers:</strong> schedules are published by the government admin for each grid. On/off messages come from logged-in people in that grid only. Nothing here is official DISCO data unless the admin published it.</p>
+  <p>True Google sign-in and SMS codes are a future step: Google sign-in needs a Google Cloud OAuth client, and SMS codes need a paid SMS provider. This version uses Gmail + password accounts with the CNIC prefix format check (not identity verification), built so Google sign-in can plug in later.</p>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let DISTRICTS = [];
+async function loadDistricts() {
+  const d = await (await fetch('/api/districts')).json();
+  DISTRICTS = d.districts;
+  // Provinces in the site's own order (Punjab, KPK, Sindh, …), not in
+  // whatever order the alphabetically-sorted district list happens to
+  // surface them — /api/districts already returns per_province that way.
+  const provs = (d.per_province || []).map((p) => p.name);
+  $('suProvince').innerHTML = '<option value="">— select —</option>' + provs.map((p) => '<option>' + esc(p) + '</option>').join('');
+}
+$('suProvince').onchange = () => {
+  const prov = $('suProvince').value;
+  const list = DISTRICTS.filter((d) => d.province === prov);
+  // Districts whose CNIC prefix is not confirmed yet cannot be signed up
+  // for — show them disabled, with the reason, instead of letting the
+  // person fill the whole form and only then learn it is impossible.
+  $('suDistrict').innerHTML = '<option value="">— select —</option>' + list.map((d) => d.signup_open
+    ? '<option>' + esc(d.name) + '</option>'
+    : '<option disabled>' + esc(d.name) + ' — signup not open yet</option>').join('');
+  const pending = list.filter((d) => !d.signup_open).length;
+  $('districtNote').textContent = pending > 0
+    ? pending + ' district(s) in this province cannot be signed up for yet — their CNIC district prefix is not confirmed yet.'
+    : '';
+};
+$('suDistrict').onchange = () => {
+  // Tell the person up front what their CNIC must start with for the
+  // district they picked, instead of letting them fill the whole form
+  // and only learning of a mismatch from the error after submitting.
+  const d = DISTRICTS.find((x) => x.name === $('suDistrict').value);
+  if (d && d.signup_open && d.cnic_prefix) {
+    $('districtNote').textContent = d.name + ' CNICs start with ' + d.cnic_prefix + ' — your CNIC must start with those 3 digits. (This is a format check only, not NADRA verification.)';
+  } else if (d && !d.signup_open) {
+    $('districtNote').textContent = 'Signups for ' + d.name + ' are not open yet — its CNIC district prefix is not confirmed yet.';
+  } else {
+    $('districtNote').textContent = '';
+  }
+};
+async function loadDiscos() {
+  const d = await (await fetch('/api/discos')).json();
+  $('discoBody').innerHTML = d.discos.map((x) => '<tr><td>' + esc(x.name) + '</td><td>' + esc(x.region) + '</td><td>' + esc(x.helpline) + '</td></tr>').join('');
+}
+async function refreshMe() {
+  const d = await (await fetch('/api/auth/me')).json();
+  if (d.logged_in) {
+    $('meBox').innerHTML = 'Logged in as <b>' + esc(d.user.gmail) + '</b> (' + esc(d.user.role) + ', ' + esc(d.user.district) + '). <a href="app.html">Open your dashboard →</a>';
+  } else {
+    $('meBox').textContent = 'Not logged in.';
+  }
+}
+$('suBtn').onclick = async () => {
+  const body = { gmail: $('suGmail').value, password: $('suPass').value, phone: $('suPhone').value, cnic: $('suCnic').value, province: $('suProvince').value, district: $('suDistrict').value };
+  const r = await fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  $('suMsg').textContent = r.ok ? 'Welcome! Account created for ' + d.user.district + '. Opening your dashboard…' : ('Error: ' + (d.error || 'failed'));
+  if (r.ok) { refreshMe(); setTimeout(() => { location.href = 'app.html'; }, 800); }
+};
+$('liBtn').onclick = async () => {
+  const body = { gmail: $('liGmail').value, password: $('liPass').value };
+  const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  $('liMsg').textContent = r.ok ? 'Logged in as ' + d.user.gmail + ' (' + d.user.role + ', ' + d.user.district + '). Opening dashboard…' : ('Error: ' + (d.error || 'failed'));
+  if (r.ok) { refreshMe(); setTimeout(() => { location.href = d.user.role === 'admin' ? 'admin.html' : 'app.html'; }, 800); }
+};
+$('loBtn').onclick = async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  $('liMsg').textContent = 'Logged out.';
+  refreshMe();
+};
+loadDistricts(); loadDiscos(); refreshMe();
+</script>
+<script src="/update.js" defer></script>
+</body>
+</html>

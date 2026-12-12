@@ -1,24 +1,304 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bijli Map — admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
-<body><div class="wrap"><header><h1>Admin portal</h1><p class="sub"><a href="/">← home</a></p></header>
-<div class="card"><h3>Grid admin login</h3><div class="row">
-<div><label for="gGmail">Email</label><input id="gGmail" type="email" autocomplete="username"></div><div><label for="gPw">Password</label><input id="gPw" type="password" autocomplete="current-password"></div></div>
-<button id="gLogin">Log in</button> <button id="myGrid" class="ghost">My grid</button><div id="gOut" class="note"></div><div id="gList"></div>
-<h4>Publish schedule day</h4><div class="row">
-<div><label for="wDay">Weekday (0=Sun … 6=Sat)</label><input id="wDay" type="number" min="0" max="6" value="1"></div>
-<div><label for="wWin">Windows e.g. 08:00-10:00,14:00-16:00</label><input id="wWin" value="08:00-10:00"></div>
-<div><label for="wNote">Note</label><input id="wNote"></div></div>
-<button id="publish">Publish</button></div>
-<div class="card"><h3>Master admin</h3>
-<label for="code">Master code (this tab's memory only)</label><input id="code" type="password" autocomplete="off">
-<button id="grids">List grids</button> <button id="users" class="ghost">List users</button>
-<div class="row"><div><label for="nDistrict">New grid district</label><input id="nDistrict"></div>
-<div><label for="nName">New grid name</label><input id="nName"></div></div>
-<button id="newGrid">Create grid</button>
-<div class="row"><div><label for="aGmail">New grid-admin email</label><input id="aGmail"></div>
-<div><label for="aPw">Password (8+)</label><input id="aPw" type="password" autocomplete="new-password"></div>
-<div><label for="aGrid">Grid id</label><input id="aGrid" type="number"></div></div>
-<button id="newAdmin">Create grid admin</button>
-<div id="mOut" class="note"></div><div id="mList"></div></div>
-</div><script src="/admin.js"></script><script src="/update.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bijli Map — Admin portal</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar" data-page="admin">
+  <div class="logo">⚡ Bijli Map — Admin</div>
+  <div class="topbar-actions">
+    <div class="primary-actions">
+      <a class="btn-primary" href="/register.html" data-auth="out">Register</a>
+      <a class="btn-ghost" href="/login.html" data-auth="out">Log in</a>
+      <a class="btn-primary" href="/app.html" data-auth="in" hidden>My district</a>
+      <button type="button" class="btn-ghost" data-logout data-auth="in" hidden>Log out</button>
+    </div>
+    <button class="kebab" id="menuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="overflowMenu" aria-label="Menu">⋮</button>
+    <div class="overflow-menu" id="overflowMenu" role="menu" hidden>
+      <div class="menu-group">
+        <div class="menu-heading">Browse</div>
+        <a role="menuitem" href="/districts">🗺️ All districts</a>
+        <a role="menuitem" href="/#discos">⚡ DISCO directory</a>
+        <a role="menuitem" href="/#about">ℹ️ About</a>
+      </div>
+      <div class="menu-group" data-auth="out">
+        <div class="menu-heading">Account</div>
+        <a role="menuitem" href="/register.html">✏️ Register</a>
+        <a role="menuitem" href="/login.html">🔑 Log in</a>
+      </div>
+      <div class="menu-group" data-auth="in" hidden>
+        <div class="menu-heading">Account</div>
+        <a role="menuitem" href="/app.html">🏠 My district</a>
+        <button type="button" role="menuitem" data-logout>🚪 Log out</button>
+      </div>
+      <div class="menu-group">
+        <div class="menu-heading">Admin</div>
+        <a role="menuitem" href="/admin.html">🛠️ Admin portal</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="back-row"><a class="back-btn" href="index.html">← Back to home</a></div>
+
+<section class="section">
+  <h2>Admin portal</h2>
+  <p class="note">Government admins log in with the Gmail + password the master admin gave them. An admin publishes the official load-shedding schedule for <strong>their own grid only</strong> — never another district's. Admin accounts are created by the master admin only; there is no self-registration.</p>
+  <div id="meBox" class="note">Loading…</div>
+  <div class="card"><div class="row">
+    <label>Gmail <input id="liGmail" type="email" placeholder="admin gmail"></label>
+    <label>Password <input id="liPass" type="password"></label>
+    <button id="liBtn">Log in as admin</button>
+    <button id="loBtn" class="secondary">Log out</button>
+  </div><div id="liMsg" class="note"></div></div>
+</section>
+
+<section class="section" id="adminSec" style="display:none">
+  <h2>Your grid — <span id="adminGrid"></span></h2>
+  <h3>Publish / edit the official schedule</h3>
+  <p class="note">One row per weekday. Windows are the times the light is OFF, e.g. <code>08:00-10:00, 14:00-16:00</code>. Saving a weekday replaces its old windows.</p>
+  <div class="card"><div class="row">
+    <label>Day
+      <select id="schDay">
+        <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+        <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+        <option value="0">Sunday</option>
+      </select>
+    </label>
+    <label>Off windows <input id="schWindows" placeholder="08:00-10:00, 14:00-16:00"></label>
+    <label>Note <input id="schNote" placeholder="e.g. official schedule"></label>
+    <button id="schSaveBtn">Save day</button>
+    <button id="schDelBtn" class="secondary">Delete day</button>
+  </div><div id="schMsg" class="note"></div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Day</th><th>Off windows</th><th>Note</th><th>Updated</th></tr></thead>
+    <tbody id="schBody"></tbody>
+  </table></div>
+
+  <h3>Messages in your grid</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>Status</th><th>Note</th><th>Reporter</th><th></th></tr></thead>
+    <tbody id="msgBody"></tbody>
+  </table></div>
+
+  <h3>Change your password</h3>
+  <p class="note">Changing your password ends your sessions on other devices — this browser stays logged in.</p>
+  <div class="card"><div class="row">
+    <label>Current password <input id="pwCur" type="password"></label>
+    <label>New password (min 8) <input id="pwNew" type="password"></label>
+    <button id="pwBtn">Change password</button>
+  </div><div id="pwMsg" class="note"></div></div>
+</section>
+
+<section class="section">
+  <h2>Master console</h2>
+  <p class="note">Master admin only — enter the master code to create grid stations and admin accounts. The code is never stored in the browser beyond this page session.</p>
+  <div class="card"><div class="row">
+    <label>Master code <input id="masterCode" type="password" placeholder="master code"></label>
+    <button id="masterLoadBtn">Unlock console</button>
+  </div><div id="masterMsg" class="note"></div></div>
+
+  <div id="masterSec" style="display:none">
+    <h3>Create a grid station</h3>
+    <div class="card"><div class="row">
+      <label>District <input id="grDistrict" placeholder="e.g. Nowshera"></label>
+      <label>Grid name <input id="grName" placeholder="e.g. Nowshera Grid Station"></label>
+      <button id="grBtn">Create grid</button>
+    </div><div id="grMsg" class="note"></div></div>
+
+    <h3>Create an admin account</h3>
+    <p class="note">Create the grid first. The admin can then log in and publish schedules for that grid only. Give the Gmail + password to the government person privately — never post them here.</p>
+    <div class="card"><div class="row">
+      <label>Admin Gmail <input id="adGmail" type="email" placeholder="admin@gmail.com"></label>
+      <label>Password (min 8) <input id="adPass" type="password"></label>
+      <label>Grid <select id="adGrid"><option value="">— load grids first —</option></select></label>
+      <button id="adBtn">Create admin</button>
+    </div><div id="adMsg" class="note"></div></div>
+
+    <h3>Grids &amp; admins</h3>
+    <p class="note">Removing a grid also deletes its schedules and messages, and unassigns its admin — use it only for a grid that was created by mistake.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>District</th><th>Grid</th><th></th></tr></thead>
+      <tbody id="gridTable"></tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Admin Gmail</th><th>District</th><th>Grid</th><th>Action</th></tr></thead>
+      <tbody id="adminTable"></tbody>
+    </table></div>
+
+    <h3>Registered users</h3>
+    <p class="note">Every public account (Gmail, role, district). Passwords are never shown — they are stored hashed and cannot be read back.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Gmail</th><th>Role</th><th>District</th><th>Created</th></tr></thead>
+      <tbody id="userTable"></tbody>
+    </table></div>
+
+    <h3>Reset a user's password</h3>
+    <p class="note">For a user who forgot their password (there is no email reset). Set a new temporary password, give it to them privately, and ask them to change it after logging in. Resetting ends all of their sessions.</p>
+    <div class="card"><div class="row">
+      <label>User Gmail <input id="rpGmail" type="email" placeholder="user@gmail.com"></label>
+      <label>New temporary password (min 8) <input id="rpPass" type="password"></label>
+      <button id="rpBtn">Reset password</button>
+    </div><div id="rpMsg" class="note"></div></div>
+
+    <h3>Audit log</h3>
+    <p class="note">Who published, edited or deleted what, and when.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>District</th><th>Detail</th></tr></thead>
+      <tbody id="auditBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<script src="nav.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let ME = null;
+let GRID = null;
+let MASTER = '';
+// Times stored in the database are UTC (SQLite datetime('now')). People
+// here live on Pakistan time (UTC+5), so every displayed time is converted.
+function fmtPKT(s) {
+  if (!s) return '';
+  const raw = String(s); const d = new Date(/Z$|[+-]\d\d:\d\d$/.test(raw) ? raw : raw.replace(' ', 'T') + 'Z');
+  if (isNaN(d)) return String(s);
+  return d.toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+function masterHeaders() { return { 'X-Master-Code': MASTER }; }
+async function refreshMe() {
+  const d = await (await fetch('/api/auth/me')).json();
+  if (d.logged_in && d.user.role === 'admin') {
+    ME = d.user;
+    $('meBox').innerHTML = 'Logged in as admin <b>' + esc(ME.gmail) + '</b> · ' + esc(ME.district) + '.';
+    loadAdminGrid();
+  } else if (d.logged_in) {
+    $('meBox').innerHTML = 'You are logged in as a public user. Admins log in with an admin account — <a href="index.html">log out</a> first if this is the wrong account.';
+  } else {
+    $('meBox').textContent = 'Not logged in.';
+  }
+}
+$('liBtn').onclick = async () => {
+  const body = { gmail: $('liGmail').value, password: $('liPass').value };
+  const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  $('liMsg').textContent = r.ok ? (d.user.role === 'admin' ? 'Logged in as admin.' : 'That account is a public user, not an admin.') : ('Error: ' + (d.error || 'failed'));
+  if (r.ok) refreshMe();
+};
+$('loBtn').onclick = async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  $('liMsg').textContent = 'Logged out.';
+  refreshMe();
+};
+function parseWindows(text) {
+  return text.split(',').map((p) => p.trim()).filter(Boolean).map((p) => {
+    const m = p.match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const f = (h, mi) => String(h).padStart(2, '0') + ':' + mi;
+    return { start: f(m[1], m[2]), end: f(m[3], m[4]) };
+  });
+}
+async function loadAdminGrid() {
+  const d = await (await fetch('/api/admin/my-grid')).json();
+  if (d.error) { $('meBox').textContent = 'Error: ' + d.error; return; }
+  GRID = d.grid;
+  $('adminGrid').textContent = GRID.name + ' — ' + GRID.district;
+  $('adminSec').style.display = '';
+  $('schBody').innerHTML = d.schedule.length === 0
+    ? '<tr><td colspan="4">No schedule published yet.</td></tr>'
+    : d.schedule.map((r) => '<tr><td>' + esc(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][r.weekday]) + '</td><td>' + (typeof r.windows === 'string' ? JSON.parse(r.windows) : r.windows).map((w) => esc(w.start) + '–' + esc(w.end)).join(', ') + '</td><td>' + esc(r.note || '') + '</td><td>' + esc(fmtPKT(r.updated_at || '')) + '</td></tr>').join('');
+  $('msgBody').innerHTML = d.messages.length === 0
+    ? '<tr><td colspan="5">No messages in this grid yet.</td></tr>'
+    : d.messages.map((m) => '<tr><td>' + esc(fmtPKT(m.created_at)) + '</td><td><span class="badge ' + (m.status === 'off' ? 'out' : 'restored') + '">' + esc(m.status === 'off' ? 'OFF' : 'ON') + '</span></td><td>' + esc(m.note || '') + '</td><td>' + esc(m.reporter || '') + '</td><td><button class="secondary delMsg" data-id="' + m.id + '">Delete</button></td></tr>').join('');
+  document.querySelectorAll('.delMsg').forEach((b) => { b.onclick = async () => {
+    const r = await fetch('/api/admin/message/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: Number(b.dataset.id) }) });
+    const dd = await r.json();
+    if (r.ok) loadAdminGrid(); else alert('Error: ' + (dd.error || 'failed'));
+  }; });
+}
+$('schSaveBtn').onclick = async () => {
+  if (!GRID) return;
+  const windows = parseWindows($('schWindows').value);
+  if (windows.includes(null) || windows.length === 0) { $('schMsg').textContent = 'Windows must look like 08:00-10:00, 14:00-16:00.'; return; }
+  const body = { grid_id: GRID.id, weekday: Number($('schDay').value), windows, note: $('schNote').value };
+  const r = await fetch('/api/admin/schedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  $('schMsg').textContent = r.ok ? 'Saved.' : ('Error: ' + (d.error || 'failed'));
+  if (r.ok) loadAdminGrid();
+};
+$('schDelBtn').onclick = async () => {
+  if (!GRID) return;
+  const body = { grid_id: GRID.id, weekday: Number($('schDay').value) };
+  const r = await fetch('/api/admin/schedule/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  $('schMsg').textContent = r.ok ? 'Deleted.' : ('Error: ' + (d.error || 'failed'));
+  if (r.ok) loadAdminGrid();
+};
+$('masterLoadBtn').onclick = async () => {
+  MASTER = $('masterCode').value;
+  const g = await (await fetch('/api/master/grids', { headers: masterHeaders() })).json();
+  if (g.error) { $('masterMsg').textContent = 'Error: ' + g.error; return; }
+  $('masterMsg').textContent = 'Console unlocked.';
+  $('masterSec').style.display = '';
+  $('gridTable').innerHTML = g.grids.map((x) => '<tr><td>' + esc(x.district) + '</td><td>' + esc(x.name) + (x.is_example ? ' <span class="badge example">EXAMPLE</span>' : '') + '</td><td><button class="secondary delGrid" data-id="' + x.id + '">Remove</button></td></tr>').join('');
+  document.querySelectorAll('.delGrid').forEach((b) => { b.onclick = async () => {
+    if (!confirm('Remove this grid? Its schedules and messages will be deleted, and its admin unassigned.')) return;
+    const r = await fetch('/api/master/grid/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: MASTER, grid_id: Number(b.dataset.id) }) });
+    const dd = await r.json();
+    if (r.ok) $('masterLoadBtn').onclick(); else alert('Error: ' + (dd.error || 'failed'));
+  }; });
+  $('adGrid').innerHTML = '<option value="">— select —</option>' + g.grids.map((x) => '<option value="' + x.id + '">' + esc(x.district) + ' — ' + esc(x.name) + '</option>').join('');
+  const a = await (await fetch('/api/master/admins', { headers: masterHeaders() })).json();
+  $('adminTable').innerHTML = a.admins.length === 0
+    ? '<tr><td colspan="4">No admin accounts yet.</td></tr>'
+    : a.admins.map((x) => '<tr><td>' + esc(x.gmail) + '</td><td>' + esc(x.district) + '</td><td>' + esc(x.grid_name || '') + '</td><td><button class="secondary delAdmin" data-gmail="' + esc(x.gmail) + '">Remove</button></td></tr>').join('');
+  document.querySelectorAll('.delAdmin').forEach((b) => { b.onclick = async () => {
+    const r = await fetch('/api/master/admin/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: MASTER, gmail: b.dataset.gmail }) });
+    const dd = await r.json();
+    if (r.ok) $('masterLoadBtn').onclick(); else alert('Error: ' + (dd.error || 'failed'));
+  }; });
+  const au = await (await fetch('/api/master/audit', { headers: masterHeaders() })).json();
+  $('auditBody').innerHTML = au.rows.length === 0
+    ? '<tr><td colspan="5">No actions logged yet.</td></tr>'
+    : au.rows.map((x) => '<tr><td>' + esc(fmtPKT(x.created_at)) + '</td><td>' + esc(x.actor_gmail) + '</td><td>' + esc(x.action) + '</td><td>' + esc(x.district) + '</td><td>' + esc(x.detail) + '</td></tr>').join('');
+  const us = await (await fetch('/api/master/users', { headers: masterHeaders() })).json();
+  $('userTable').innerHTML = us.users.length === 0
+    ? '<tr><td colspan="4">No users yet.</td></tr>'
+    : us.users.map((x) => '<tr><td>' + esc(x.gmail) + '</td><td>' + esc(x.role) + '</td><td>' + esc(x.district) + '</td><td>' + esc(fmtPKT(x.created_at)) + '</td></tr>').join('');
+};
+$('pwBtn').onclick = async () => {
+  const r = await fetch('/api/auth/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ current: $('pwCur').value, next: $('pwNew').value }) });
+  const d = await r.json();
+  $('pwMsg').textContent = r.ok ? 'Password changed. Your other sessions have ended.' : ('Error: ' + (d.error || 'failed'));
+  if (r.ok) { $('pwCur').value = ''; $('pwNew').value = ''; }
+};
+$('rpBtn').onclick = async () => {
+  const body = { code: MASTER, gmail: $('rpGmail').value, password: $('rpPass').value };
+  const r = await fetch('/api/master/user/reset-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  $('rpMsg').textContent = r.ok ? 'Password reset. Give the new password to the user privately and ask them to change it after logging in.' : ('Error: ' + (d.error || 'failed'));
+};
+$('grBtn').onclick = async () => {
+  const body = { code: MASTER, district: $('grDistrict').value, name: $('grName').value };
+  const r = await fetch('/api/master/grid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  $('grMsg').textContent = r.ok ? 'Grid created (id ' + d.id + ').' : ('Error: ' + (d.error || 'failed'));
+  if (r.ok) $('masterLoadBtn').onclick();
+};
+$('adBtn').onclick = async () => {
+  const body = { code: MASTER, gmail: $('adGmail').value, password: $('adPass').value, grid_id: Number($('adGrid').value) };
+  const r = await fetch('/api/master/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  $('adMsg').textContent = r.ok ? 'Admin created for ' + d.district + '. Give the Gmail + password to the government person privately.' : ('Error: ' + (d.error || 'failed'));
+  if (r.ok) $('masterLoadBtn').onclick();
+};
+refreshMe();
+</script>
+<script src="/update.js" defer></script>
+</body>
+</html>

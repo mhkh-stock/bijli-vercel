@@ -17,6 +17,14 @@
    "destination": "/favicon.svg"
   },
   {
+   "source": "/districts",
+   "destination": "/districts.html"
+  },
+  {
+   "source": "/district/(.*)",
+   "destination": "/district.html"
+  },
+  {
    "source": "/((?!api(?:/|$)|health$).*)",
    "destination": "/index.html"
   },

@@ -33,7 +33,7 @@ function memoryStore() {
     async getUserById(id) { return users.find((u) => u.id === Number(id)) || null; },
     async getUserByGmail(g) { return users.find((u) => u.gmail === String(g).toLowerCase()) || null; },
     async findUserConflict(g, h) { return users.find((u) => u.gmail === g || u.cnic_hash === h) || null; },
-    async insertUser(u) { const user = { id: nextUser++, failed_attempts: 0, locked_until: 0, ...u }; users.push(user); return user; },
+    async insertUser(u) { const user = { id: nextUser++, failed_attempts: 0, locked_until: 0, created_at: new Date().toISOString(), ...u }; users.push(user); return user; },
     async listUsers(role) { return users.filter((u) => !role || u.role === role); },
     async deleteUser(id) { const i = users.findIndex((u) => u.id === Number(id)); if (i >= 0) users.splice(i, 1); },
     async setPassword(id, h) { users.find((u) => u.id === Number(id)).password_hash = h; },
@@ -146,6 +146,31 @@ async function handlerTests() {
   check('admin cannot delete other grid message', r.status === 403);
   d = await (await req(handler, 'GET', '/api/my/grids', undefined, { Cookie: userCookie })).json();
   check('new published grid appears for district users, not EXAMPLE', d.grids.some((g) => g.name === 'Model Town' && g.is_example === false), d.grids);
+
+  // Original-frontend contract (restored public/ pages call these shapes).
+  d = await (await req(handler, 'GET', '/api/grids')).json();
+  check('public grids: names + EXAMPLE flag, no schedule data', d.grids.some((g) => g.name === 'Gulberg' && g.is_example === true) && !JSON.stringify(d).includes('windows'), d.grids);
+  d = await (await req(handler, 'GET', '/api/master/grids', undefined, { 'X-Master-Code': CODE })).json();
+  check('master GET via X-Master-Code (original header)', Array.isArray(d.grids) && d.grids.length >= 3, d);
+  d = await (await req(handler, 'GET', '/api/master/admins', undefined, { 'X-Master-Code': CODE })).json();
+  check('master admins carry grid_name', d.admins[0] && d.admins[0].grid_name === 'Model Town', d.admins);
+  d = await (await req(handler, 'GET', '/api/master/users', undefined, { 'X-Master-Code': CODE })).json();
+  check('master users carry created_at', d.users.length > 0 && !!d.users[0].created_at, d.users[0]);
+  r = await req(handler, 'POST', '/api/admin/schedule', { grid_id: 999, weekday: 3, windows: [{ start: '09:00', end: '10:00' }] }, { Cookie: adminCookie });
+  check('admin schedule for another grid_id 403', r.status === 403, r.status);
+  d = await (await req(handler, 'POST', '/api/master/grid', { code: CODE, district: 'Lahore', name: 'Johar Town' })).json();
+  check('master grid create returns top-level id (original reads d.id)', d.ok && d.id === d.grid.id, d);
+  const tempGridId = d.id;
+  d = await (await req(handler, 'POST', '/api/master/admin', { code: CODE, gmail: 'temp-admin@gmail.com', password: 'password123', grid_id: tempGridId })).json();
+  check('master admin create returns top-level district (original reads d.district)', d.ok && d.district === 'Lahore', d);
+  r = await req(handler, 'POST', '/api/master/user/reset-password', { code: CODE, gmail: 'temp-admin@gmail.com', password: 'newpassword123' });
+  check('master reset-password by gmail (original shape)', r.status === 200, r.status);
+  r = await req(handler, 'POST', '/api/master/admin/remove', { code: CODE, gmail: 'temp-admin@gmail.com' });
+  check('master admin/remove by gmail (original shape)', r.status === 200, r.status);
+  r = await req(handler, 'POST', '/api/master/grid/remove', { code: CODE, grid_id: tempGridId });
+  check('master grid/remove by grid_id (original shape)', r.status === 200, r.status);
+  d = await (await req(handler, 'GET', '/api/admin/my-grid', undefined, { Cookie: adminCookie })).json();
+  check('admin my-grid windows is an array (frontend guard)', Array.isArray(d.schedule[0].windows), d.schedule[0]);
 
   // Login lockout.
   for (let i = 0; i < 5; i++) await req(handler, 'POST', '/api/auth/login', { gmail: 'a@gmail.com', password: 'wrong-password' });

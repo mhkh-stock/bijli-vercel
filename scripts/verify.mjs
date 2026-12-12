@@ -12,9 +12,16 @@ import { DISTRICTS, CNIC_PREFIXES } from '../lib/roster.mjs';
 const DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const required = [
   'public/index.html',
-  'public/app.js',
+  'public/app.html',
   'public/admin.html',
-  'public/admin.js',
+  'public/login.html',
+  'public/register.html',
+  'public/nav.js',
+  'public/districts.html',
+  'public/district.html',
+  'public/sitemap.xml',
+  'public/update.js',
+  'public/version.json',
   'public/styles.css',
   'public/favicon.svg',
   'public/robots.txt',
@@ -154,6 +161,26 @@ try {
     console.error('lib/db.mjs: auto-migrate ensureSchema/_schema_seed missing'); failed = true;
   }
 } catch (e) { console.error('schema-sql check failed: ' + e.message); failed = true; }
+
+// Original Bijli frontend restored (not the simplified hub): original
+// markers, update tag on every page, version in sync across 3 places.
+try {
+  const pub = (f) => fs.readFileSync(path.join(DIR, 'public', f), 'utf8');
+  const index = pub('index.html');
+  for (const marker of ['Aapke district ki load-shedding schedule', 'DISCO directory', 'suProvince', 'nav.js', 'EXAMPLE']) {
+    if (!index.includes(marker)) { console.error('ORIGINAL FRONTEND MARKER MISSING in index.html: ' + marker); failed = true; }
+  }
+  for (const f of ['index.html', 'app.html', 'admin.html', 'login.html', 'register.html', 'districts.html', 'district.html']) {
+    if (!pub(f).includes('/update.js')) { console.error('update.js tag missing in public/' + f); failed = true; }
+  }
+  const vj = JSON.parse(pub('version.json'));
+  const pkgV = JSON.parse(fs.readFileSync(path.join(DIR, 'package.json'), 'utf8')).version;
+  if (!pub('update.js').includes('APP_VERSION="' + vj.version + '"') || pkgV !== vj.version) {
+    console.error('VERSION OUT OF SYNC: version.json=' + vj.version + ' package.json=' + pkgV); failed = true;
+  }
+  const sitemap = pub('sitemap.xml');
+  if ((sitemap.match(/<loc>/g) || []).length !== 170) { console.error('sitemap.xml must list 170 URLs (home + districts + 168)'); failed = true; }
+} catch (e) { console.error('original-frontend check failed: ' + e.message); failed = true; }
 
 if (failed) process.exit(1);
 console.log('verify: OK (' + migrations.length + ' migration(s), roster exact, no secrets, no DB file)');

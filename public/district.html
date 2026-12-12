@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load-shedding schedule — Bijli Map</title>
+<meta name="description" content="Official load-shedding schedule for your district, Pakistan, published by the government admin. Login required; each person sees only their own district.">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar" data-page="district">
+  <div class="logo">⚡ Bijli Map <span class="urdu">بجلی میپ</span></div>
+  <div class="topbar-actions">
+    <div class="primary-actions">
+      <a class="btn-primary" href="/register.html" data-auth="out">Register</a>
+      <a class="btn-ghost" href="/login.html" data-auth="out">Log in</a>
+      <a class="btn-primary" href="/app.html" data-auth="in" hidden>My district</a>
+      <button type="button" class="btn-ghost" data-logout data-auth="in" hidden>Log out</button>
+    </div>
+    <button class="kebab" id="menuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="overflowMenu" aria-label="Menu">⋮</button>
+    <div class="overflow-menu" id="overflowMenu" role="menu" hidden>
+      <div class="menu-group">
+        <div class="menu-heading">Browse</div>
+        <a role="menuitem" href="/districts">🗺️ All districts</a>
+        <a role="menuitem" href="/#discos">⚡ DISCO directory</a>
+        <a role="menuitem" href="/#about">ℹ️ About</a>
+      </div>
+      <div class="menu-group" data-auth="out">
+        <div class="menu-heading">Account</div>
+        <a role="menuitem" href="/register.html">✏️ Register</a>
+        <a role="menuitem" href="/login.html">🔑 Log in</a>
+      </div>
+      <div class="menu-group" data-auth="in" hidden>
+        <div class="menu-heading">Account</div>
+        <a role="menuitem" href="/app.html">🏠 My district</a>
+        <button type="button" role="menuitem" data-logout>🚪 Log out</button>
+      </div>
+      <div class="menu-group">
+        <div class="menu-heading">Admin</div>
+        <a role="menuitem" href="/admin.html">🛠️ Admin portal</a>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="back-row"><a class="back-btn" href="/">← Back to home</a></div>
+<div id="districtMain"><section class="hero"><p class="note">Loading district…</p></section></div>
+<script src="/nav.js"></script>
+<script>
+'use strict';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = (name) => String(name).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+(async () => {
+  const main = document.getElementById('districtMain');
+  const want = slug(decodeURIComponent(location.pathname.replace(/^\/district\//, '').split('/')[0] || ''));
+  const [d, g, me] = await Promise.all([
+    (await fetch('/api/districts')).json(),
+    (await fetch('/api/grids')).json().catch(() => ({ grids: [] })),
+    (await fetch('/api/auth/me')).json().catch(() => ({ logged_in: false })),
+  ]);
+  if (want === 'karachi') {
+    document.title = 'Load-shedding schedule in Karachi — Bijli Map';
+    const khi = d.districts.filter((x) => x.name.startsWith('Karachi') || ['Keamari', 'Korangi', 'Malir'].includes(x.name));
+    main.innerHTML = '<section class="hero"><h1>Load-shedding schedule — Karachi</h1>'
+      + '<p>Karachi is not one district — it is 7 districts, each with its own page and its own K-Electric grid stations. Pick yours:</p>'
+      + '<ul>' + khi.map((x) => '<li><a href="/district/' + slug(x.name) + '">' + esc(x.name) + '</a> — DISCO: ' + esc(x.disco || 'K-Electric') + '</li>').join('') + '</ul>'
+      + '<p class="note">Schedules are shown only after login, and only to people from that district. For an official complaint call the national electricity helpline <strong>118</strong>.</p>'
+      + '<p><a href="/districts">All districts</a> · <a href="/">Home</a></p></section>';
+    return;
+  }
+  const district = d.districts.find((x) => slug(x.name) === want);
+  if (!district) {
+    document.title = 'District not found — Bijli Map';
+    main.innerHTML = '<section class="hero"><h1>District not found</h1><p>This is not one of the 168 districts. See <a href="/districts">all districts</a>.</p></section>';
+    return;
+  }
+  document.title = 'Load-shedding schedule in ' + district.name + ' — Bijli Map';
+  const grids = (g.grids || []).filter((x) => x.district === district.name);
+  const gridItems = grids.map((x) => '<li>' + esc(x.name) + (x.is_example ? ' <span class="badge example">EXAMPLE</span>' : '') + '</li>').join('')
+    || '<li>No grid stations listed for this district yet — a grid appears here once the admin creates it.</li>';
+  let accessNote;
+  if (!me.logged_in) {
+    accessNote = '<p class="warn">🔒 <strong>Login required.</strong> Schedules and on/off messages for this district are shown only to logged-in people from this district. '
+      + '<a href="/">Log in or sign up</a> — the first 3 digits of your CNIC must match this district\'s prefix. That is a format/prefix check only, not identity or NADRA verification.</p>'
+      + (district.signup_open ? '' : '<p class="warn">⏳ <strong>Signups for ' + esc(district.name) + ' are not open yet.</strong> '
+        + 'Its CNIC district prefix is not confirmed yet, so nobody can sign up for this district until that prefix is confirmed from a reliable source. '
+        + 'Check back soon — or ask the master admin about it.</p>');
+  } else if (me.user.district.toLowerCase() === district.name.toLowerCase()) {
+    accessNote = '<p class="note">You are logged in for <strong>' + esc(me.user.district) + '</strong>. '
+      + '<a href="/app.html">Open your dashboard</a> to see your grid\'s official schedule and messages.</p>';
+  } else {
+    accessNote = '<p class="warn">🔒 You are logged in for <strong>' + esc(me.user.district) + '</strong>, so this district\'s schedules and messages are not visible to you. '
+      + 'Each person sees only their own district. <a href="/app.html">Open your dashboard</a>.</p>';
+  }
+  main.innerHTML = '<section class="hero"><h1>Load-shedding schedule — ' + esc(district.name) + '</h1>'
+    + '<p>Official load-shedding schedules for ' + esc(district.name) + ' (' + esc(district.province) + '), Pakistan, published by the government admin for each grid station. '
+    + 'Schedules are visible only to logged-in people from this district.</p>'
+    + (district.disco
+      ? '<p class="note">DISCO for this district: <strong>' + esc(district.disco) + '</strong> · for an official complaint call the national electricity helpline <strong>118</strong>.</p>'
+      : '<p class="note">No single DISCO is listed for this district — for an official complaint call the national electricity helpline <strong>118</strong>.</p>')
+    + accessNote + '</section>'
+    + '<section class="section"><h2>Grid stations in ' + esc(district.name) + '</h2>'
+    + '<ul>' + gridItems + '</ul>'
+    + '<p class="note">A grid station is shown with its schedule only after the admin publishes one for it. Grid names are public; schedules and messages are not.</p></section>'
+    + '<section class="section"><h2>Other districts in ' + esc(district.province) + '</h2><p>'
+    + d.districts.filter((x) => x.province === district.province && x.name !== district.name)
+        .map((x) => '<a href="/district/' + slug(x.name) + '">' + esc(x.name) + '</a>').join(' · ')
+    + '</p><p><a href="/districts">All districts</a> · <a href="/">Home</a></p></section>';
+})();
+</script>
+<script src="/update.js" defer></script>
+</body>
+</html>

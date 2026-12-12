@@ -1,7 +1,10 @@
 # Bijli Map — Vercel + Neon
 
 Live: https://bijli-vercel.vercel.app
-Static frontend (`public/`) + one Vercel Function (`api/index.mjs`,
+Original Bijli frontend restored in `public/` (index/app/admin/login/
+register/nav.js/styles.css exactly as the original app, plus districts/
+district pages and sitemap recreating the original server-rendered
+district pages over the API) + one Vercel Function (`api/index.mjs`,
 reached via the `/api/(.*)` rewrite in `vercel.json` — a plain
 `api/[...path]` catch-all only matches a single segment on Vercel, so
 multi-segment routes like `/api/auth/me` 404'd at the edge) + Neon
@@ -62,8 +65,10 @@ npm run build   # files/syntax/roster (168/76)/secret/DB-file verification
 
 ## Limits
 
-SEO district pages + sitemap from the original are not in v1
-(single-page hub instead). No email password reset (master reset).
+District pages are client-rendered from `/api/districts` + `/api/grids`
+(grid names public, schedules login-gated) rather than server-rendered
+as in the original; content and honesty rules are the same. No email
+password reset (master reset).
 CNIC check limits above are inherent, not a porting gap.
 
 ## Updates
